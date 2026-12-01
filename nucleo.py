@@ -321,7 +321,8 @@ def canonical_controllable_from_ss(A, B, C):
 #   "alt" (Ogata)     : K_a = −[0…1] W_a⁻¹ q_c(A_a);   u = k₁ξ + K₂x        (A_a + B_a K_a)
 #   "UFRN" contínuo   : K_a = +[0…1] W_a⁻¹ q_c(A_a);   u = −k₁ξ − K₂x       (A_a − B_a K_a)
 #   "UFRN" discreto   : apostila §7.18 / formulário L4 — v(k) = v(k−1) + r(k) − y(k),
-#                       u(k) = −k₂x(k) + k₁v(k),  [k₂ k₁] = [K̂ + [0 1]] [[G−I, H],[CG, CH]]⁻¹
+#                       u(k) = −k₂x(k) + k₁v(k),  K̂ = −[0…1]W_c(Ĝ)⁻¹q_c(Ĝ),
+#                       [k₂ k₁] = [−K̂ + [0 1]] M⁻¹,  M = [[G−I, H],[CG, CH]]
 # Em todos os casos a malha fechada REAL é reconstruída e seus polos verificados.
 # ----------------------------------------------------------------------------
 
@@ -364,9 +365,14 @@ def servo_discrete_ufrn(G, H, C, desired):
         v(k) = v(k−1) + r(k) − y(k)                       (integrador do erro e = r − y)
         u(k) = −k₂ x(k) + k₁ v(k)                         (eq. 7.44)
         [x_e(k+1); u_e(k+1)] = [[G, H],[0, 0]] [x_e(k); u_e(k)] + [0; 1] w(k)
-        ξ(k+1) = Ĝ ξ(k) + Ĥ w(k),   w(k) = −K̂ ξ(k)
-        K̂ = [0 … 0 1] W_c⁻¹ q_c(Ĝ)                       (Ackermann, malha Ĝ − Ĥ K̂)
-        [k₂  k₁] = [K̂ + [0 … 0 1]] [[G − I, H],[CG, CH]]⁻¹   (eq. 7.48)
+        ξ(k+1) = Ĝ ξ(k) + Ĥ w(k),   w(k) = K̂ ξ(k)
+        K̂ = −[0 … 0 1] W_c(Ĝ)⁻¹ q_c(Ĝ)                   (formulário; malha Ĝ + Ĥ K̂)
+        M = [[G − I, H],[CG, CH]]
+        [k₂  k₁] = [−K̂ + [0 … 0 1]] M⁻¹                   (eq. 7.48 com o K̂ negativo acima)
+
+    É exatamente o que a resolução da Lista 4 faz numericamente: K̂ = [−0.5047 −0.4374 −0.4679]
+    e [k₂ k₁] = [2.1576 1.5298 −0.2523] na Q1c. (Somar o K̂ negativo, sem trocar o sinal, daria
+    outros números e polos errados.)
 
     Retorna k2 (linha 1×n, ganho dos estados) e k1 (escalar, ganho do integrador v).
     """
@@ -378,7 +384,7 @@ def servo_discrete_ufrn(G, H, C, desired):
     res = ackermann_k(Ghat, Hhat, desired)
     if "error" in res:
         return dict(error=res["error"])
-    Khat = -res["K"]                      # K̂ = +[0…1] W_c⁻¹ q_c(Ĝ)  (w = −K̂ξ)
+    Khat = res["K"]                       # K̂ = −[0…1] W_c(Ĝ)⁻¹ q_c(Ĝ)  (w = K̂ξ, malha Ĝ + ĤK̂)
     M = np.block([[G - np.eye(n), H], [C @ G, C @ H]])
     Minv = mat_inverse(M)
     if Minv is None:
@@ -386,7 +392,8 @@ def servo_discrete_ufrn(G, H, C, desired):
                           "(verifique se (G,H) é controlável e se a planta não tem zero em z = 1).")
     e_last = np.zeros((1, n + 1))
     e_last[0, n] = 1
-    K21 = (Khat + e_last) @ Minv          # [k₂  k₁]
+    Kaux = -Khat + e_last                 # −K̂ + [0 … 0 1]
+    K21 = Kaux @ Minv                     # [k₂  k₁]
     k2 = K21[:, :n]
     k1 = float(K21[0, n])
     # malha fechada real em (x, v):  x(k+1) = (G − Hk₂)x + Hk₁v ;  v(k+1) = v − C x(k+1) + r(k+1)
@@ -395,7 +402,7 @@ def servo_discrete_ufrn(G, H, C, desired):
     Acl = np.block([[A11, A12], [-C @ A11, np.array([[1.0 - float((C @ H)[0, 0]) * k1]])]])
     # matriz dinâmica da eq. (7.46) nas variáveis (x, u)
     A46 = np.block([[G, H], [k2 - k2 @ G - k1 * (C @ G), 1.0 - k2 @ H - k1 * (C @ H)]])
-    return dict(Ghat=Ghat, Hhat=Hhat, Khat=Khat, M=M, Minv=Minv, K21=K21,
+    return dict(Ghat=Ghat, Hhat=Hhat, Khat=Khat, Kaux=Kaux, M=M, Minv=Minv, K21=K21,
                 k1=k1, k2=k2, Acl=Acl, A46=A46,
                 **{k: res[k] for k in ("qc", "Wc", "Wc_inv", "qcA")})
 
