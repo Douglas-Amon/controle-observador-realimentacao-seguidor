@@ -320,7 +320,8 @@ def canonical_controllable_from_ss(A, B, C):
 #   discreto  : ξ(k+1) = ξ(k) + e(k)       A_a = [[1, C],[0, G]]     B_a = [[0],[H]]
 #   "alt" (Ogata)     : K_a = −[0…1] W_a⁻¹ q_c(A_a);   u = k₁ξ + K₂x        (A_a + B_a K_a)
 #   "UFRN" contínuo   : K_a = +[0…1] W_a⁻¹ q_c(A_a);   u = −k₁ξ − K₂x       (A_a − B_a K_a)
-#   "UFRN" discreto   : método Ĝ/Ĥ/M do formulário; u(k) = k₁x(k) + k₂ξ(k), ξ(k+1) = ξ(k) + y(k+1) − r(k+1)
+#   "UFRN" discreto   : apostila §7.18 / formulário L4 — v(k) = v(k−1) + r(k) − y(k),
+#                       u(k) = −k₂x(k) + k₁v(k),  [k₂ k₁] = [K̂ + [0 1]] [[G−I, H],[CG, CH]]⁻¹
 # Em todos os casos a malha fechada REAL é reconstruída e seus polos verificados.
 # ----------------------------------------------------------------------------
 
@@ -358,11 +359,16 @@ def servo_continuous_ufrn(A, B, C, desired):
 
 
 def servo_discrete_ufrn(G, H, C, desired):
-    """Método UFRN/Ogata discreto.
+    """Seguidor de referência discreto (degrau) — apostila §7.18 / formulário da Lista 4.
 
-    Ĝ = [[G, H],[0, 0]],  Ĥ = [0…0 1]ᵀ,  K̂ = +[0…1] W_c(Ĝ)⁻¹ q_c(Ĝ)   (malha Ĝ − Ĥ K̂)
-    M = [[G − I, H],[CG, CH]],   [K | −k_I] = (K̂ + [0…0 1]) M⁻¹
-    u(k) = k₁ x(k) + k₂ ξ(k)  com  k₁ = −K,  k₂ = k_I.
+        v(k) = v(k−1) + r(k) − y(k)                       (integrador do erro e = r − y)
+        u(k) = −k₂ x(k) + k₁ v(k)                         (eq. 7.44)
+        [x_e(k+1); u_e(k+1)] = [[G, H],[0, 0]] [x_e(k); u_e(k)] + [0; 1] w(k)
+        ξ(k+1) = Ĝ ξ(k) + Ĥ w(k),   w(k) = −K̂ ξ(k)
+        K̂ = [0 … 0 1] W_c⁻¹ q_c(Ĝ)                       (Ackermann, malha Ĝ − Ĥ K̂)
+        [k₂  k₁] = [K̂ + [0 … 0 1]] [[G − I, H],[CG, CH]]⁻¹   (eq. 7.48)
+
+    Retorna k2 (linha 1×n, ganho dos estados) e k1 (escalar, ganho do integrador v).
     """
     G, H, C = (np.asarray(x, float) for x in (G, H, C))
     n = G.shape[0]
@@ -372,22 +378,25 @@ def servo_discrete_ufrn(G, H, C, desired):
     res = ackermann_k(Ghat, Hhat, desired)
     if "error" in res:
         return dict(error=res["error"])
-    Khat = -res["K"]                      # K̂ positivo (Ackermann clássico)
+    Khat = -res["K"]                      # K̂ = +[0…1] W_c⁻¹ q_c(Ĝ)  (w = −K̂ξ)
     M = np.block([[G - np.eye(n), H], [C @ G, C @ H]])
     Minv = mat_inverse(M)
     if Minv is None:
-        return dict(error="Matriz M = [[G−I, H],[CG, CH]] singular — verifique se (G,H) é controlável "
-                          "e se C·H ≠ 0.")
+        return dict(error="A matriz [[G−I, H],[CG, CH]] é singular — o seguidor não pode ser projetado "
+                          "(verifique se (G,H) é controlável e se a planta não tem zero em z = 1).")
     e_last = np.zeros((1, n + 1))
     e_last[0, n] = 1
-    Kp = (Khat + e_last) @ Minv           # [K | −k_I]
-    K = Kp[:, :n]
-    kI = -float(Kp[0, n])
-    k1, k2 = -K, kI
-    A11 = G + H @ k1
-    Acl = np.block([[A11, H * k2], [C @ A11, np.array([[1.0 + float((C @ H)[0, 0]) * k2]])]])
-    return dict(Ghat=Ghat, Hhat=Hhat, Khat=Khat, M=M, Minv=Minv, Kp=Kp, K=K, kI=kI,
-                k1=k1, k2=k2, Acl=Acl,
+    K21 = (Khat + e_last) @ Minv          # [k₂  k₁]
+    k2 = K21[:, :n]
+    k1 = float(K21[0, n])
+    # malha fechada real em (x, v):  x(k+1) = (G − Hk₂)x + Hk₁v ;  v(k+1) = v − C x(k+1) + r(k+1)
+    A11 = G - H @ k2
+    A12 = H * k1
+    Acl = np.block([[A11, A12], [-C @ A11, np.array([[1.0 - float((C @ H)[0, 0]) * k1]])]])
+    # matriz dinâmica da eq. (7.46) nas variáveis (x, u)
+    A46 = np.block([[G, H], [k2 - k2 @ G - k1 * (C @ G), 1.0 - k2 @ H - k1 * (C @ H)]])
+    return dict(Ghat=Ghat, Hhat=Hhat, Khat=Khat, M=M, Minv=Minv, K21=K21,
+                k1=k1, k2=k2, Acl=Acl, A46=A46,
                 **{k: res[k] for k in ("qc", "Wc", "Wc_inv", "qcA")})
 
 
