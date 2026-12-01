@@ -533,7 +533,7 @@ def rep_servo(A, B, C, desired, discrete=False, convention="ufrn") -> Report:
                r"\begin{bmatrix} \mathbf{x}(k) \\ u(k) \end{bmatrix} + \begin{bmatrix} 0 \\ k_1 \end{bmatrix} r(k+1)")
         st = rep.step("Sistema auxiliar (formulário)",
                       why="Com $x_e(k) = x(k) - x(\\infty)$ e $u_e(k) = u(k) - u(\\infty)$, o seguidor vira uma "
-                          "realimentação de estados $w(k) = -\\hat{K}\\xi(k)$ sobre o par $(\\hat G,\\hat H)$.")
+                          "realimentação de estados $w(k) = \\hat{K}\\xi(k)$ sobre o par $(\\hat G,\\hat H)$.")
         st.tex(r"\begin{bmatrix} x_e(k+1) \\ u_e(k+1) \end{bmatrix} = "
                r"\begin{bmatrix} \mathbf{G} & \mathbf{H} \\ 0 & 0 \end{bmatrix}"
                r"\begin{bmatrix} x_e(k) \\ u_e(k) \end{bmatrix} + \begin{bmatrix} \mathbf{0} \\ 1 \end{bmatrix} w(k)"
@@ -547,7 +547,7 @@ def rep_servo(A, B, C, desired, discrete=False, convention="ufrn") -> Report:
             Ghat = np.block([[A, B], [np.zeros((1, n + 1))]])
             Hhat = np.zeros((n + 1, 1))
             Hhat[n, 0] = 1
-            ctrl_step(rep, Ghat, Hhat, r"\mathbf{W_c}", "Controlabilidade do par $(\\hat G, \\hat H)$",
+            ctrl_step(rep, Ghat, Hhat, r"\mathbf{W_c}(\hat{\mathbf{G}})", "Matriz de controlabilidade",
                       sysname=r"$(\hat G,\hat H)$", a=r"\hat{\mathbf{G}}", b=r"\hat{\mathbf{H}}")
             return rep.fail(res["error"])
         if has_bad_number(res["K21"]):
@@ -556,39 +556,35 @@ def rep_servo(A, B, C, desired, discrete=False, convention="ufrn") -> Report:
         st = rep.step("Matrizes do sistema auxiliar")
         st.mats((r"\hat{\mathbf{G}}", res["Ghat"]), (r"\hat{\mathbf{H}}", res["Hhat"]))
 
-        Wc_hat, _ = ctrl_step(rep, res["Ghat"], res["Hhat"], r"\mathbf{W_c}",
-                              "Controlabilidade do par $(\\hat G, \\hat H)$", sysname=r"$(\hat G,\hat H)$",
+        Wc_hat, _ = ctrl_step(rep, res["Ghat"], res["Hhat"], r"\mathbf{W_c}(\hat{\mathbf{G}})",
+                              "Matriz de controlabilidade e inversa", sysname=r"$(\hat G,\hat H)$",
                               a=r"\hat{\mathbf{G}}", b=r"\hat{\mathbf{H}}")
+        detail_inverse(rep.steps[-1], Wc_hat, res["Wc_inv"], r"\mathbf{W_c}(\hat{\mathbf{G}})", "row")
 
-        qc = desired_poly_step(rep, var, desired, "q_c")
-        st = rep.step(r"Avaliação de $q_c(\hat G)$")
+        qc = desired_poly_step(rep, var, desired, "q_c", title="Polinômio característico desejado")
+        st = rep.steps[-1]
         detail_qA(st, qc, res["Ghat"], "q_c", r"\hat{\mathbf{G}}")
-        st = rep.step(r"Inversa de $\mathbf{W_c}$")
-        detail_inverse(st, Wc_hat, res["Wc_inv"], r"\mathbf{W_c}", "row")
 
-        st = rep.step(r"Ganho do sistema auxiliar $\hat K$ (Ackermann)",
-                      why="Com $w(k) = -\\hat K\\xi(k)$ a malha auxiliar é $\\hat G - \\hat H\\hat K$, cujos "
+        st = rep.step("Ganho auxiliar",
+                      why="Com $w(k) = \\hat K\\xi(k)$ a malha auxiliar é $\\hat G + \\hat H\\hat K$, cujos "
                           "autovalores são os polos desejados do seguidor.")
-        st.tex(rf"\hat{{\mathbf{{K}}}} = {EN_ROW}\,\mathbf{{W_c}}^{{-1}}\,\mathbf{{q_c}}(\hat{{\mathbf{{G}}}})")
-        st.mats((r"\hat{\mathbf{K}}", res["Khat"]))
-        st.text("**Sobre o sinal:** o formulário imprime $\\hat K = -[0\\ \\cdots\\ 1]\\mathbf{W_c}^{-1}\\mathbf{q_c}(\\hat G)$, "
-                "que corresponde à convenção $w(k) = +\\hat K\\xi(k)$. A fórmula de $[k_2\\ \\ k_1]$ com "
-                "\"$\\hat K + [0\\ 1]$\" (eq. 7.48 da apostila) exige o $\\hat K$ da convenção $w(k) = -\\hat K\\xi(k)$, "
-                "usado acima. Usar o sinal negativo diretamente na eq. 7.48 leva a polos errados.")
+        st.tex(rf"\hat{{\mathbf{{K}}}} = -{EN_ROW}\,\mathbf{{W_c}}(\hat{{\mathbf{{G}}}})^{{-1}}\,"
+               rf"\mathbf{{q_c}}(\hat{{\mathbf{{G}}}}) = {mat(res['Khat'])}")
 
-        st = rep.step(r"Matriz $\begin{bmatrix} G - I & H \\ CG & CH \end{bmatrix}$ e sua inversa",
-                      why="Ela converte o ganho auxiliar $\\hat K$ nos ganhos físicos $k_2$ (estados) e $k_1$ (integrador).")
-        st.mats((r"\begin{bmatrix} \mathbf{G-I} & \mathbf{H} \\ \mathbf{CG} & \mathbf{CH} \end{bmatrix}", res["M"]),
-                (r"\begin{bmatrix} \mathbf{G-I} & \mathbf{H} \\ \mathbf{CG} & \mathbf{CH} \end{bmatrix}^{-1}", res["Minv"]))
+        st = rep.step("Matriz M e inversa",
+                      why="$M$ converte o ganho auxiliar $\\hat K$ nos ganhos $k_2$ (estados) e $k_1$ (integrador).")
+        st.tex(r"\mathbf{M} = \begin{bmatrix} \mathbf{G-I} & \mathbf{H} \\ \mathbf{CG} & \mathbf{CH} \end{bmatrix}")
+        st.mats((r"\mathbf{M}", res["M"]), (r"\mathbf{M}^{-1}", res["Minv"]))
 
-        st = rep.step(r"Ganhos $k_2$ e $k_1$ (eq. 7.48)")
-        st.tex(r"\begin{bmatrix} k_2 & k_1 \end{bmatrix} = \begin{bmatrix} \hat{\mathbf{K}} + "
-               r"\begin{bmatrix} 0 & 1 \end{bmatrix} \end{bmatrix}"
-               r"\begin{bmatrix} \mathbf{G-I} & \mathbf{H} \\ \mathbf{CG} & \mathbf{CH} \end{bmatrix}^{-1}")
-        st.mats((r"\hat{\mathbf{K}} + \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix}",
-                 res["Khat"] + np.eye(1, n + 1, n)),
+        st = rep.step("Ganhos finais")
+        st.tex(r"\begin{bmatrix} k_2 & k_1 \end{bmatrix} = \begin{bmatrix} -\hat{\mathbf{K}} + "
+               r"\begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix} \end{bmatrix} \mathbf{M}^{-1}")
+        st.mats((r"-\hat{\mathbf{K}} + \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix}", res["Kaux"]),
                 (r"\begin{bmatrix} k_2 & k_1 \end{bmatrix}", res["K21"]))
-        st.tex(rf"k_2 = {mat(res['k2'])} \qquad k_1 = {num(res['k1'])}")
+        st.text("**Sobre o sinal:** no formulário a fórmula aparece como $[\\hat K + [0\\ 1]]\\,\\mathbf{M}^{-1}$, "
+                "escrita para o $\\hat K$ da apostila (sem o sinal negativo). Como aqui $\\hat K$ já tem o sinal "
+                "negativo, ele entra trocado: $-\\hat K + [0 \\cdots 1]$. É essa a conta que dá os valores da "
+                "resolução. Somar o $\\hat K$ negativo direto leva a polos errados.")
 
         poles = np.linalg.eigvals(res["Acl"])
         st = rep.step("Resultado final — seguidor de referência discreto", final=True)
