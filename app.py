@@ -123,8 +123,10 @@ def _initial_cells(p: str, name: str, rows: int, cols: int):
     if saved is not None and np.shape(saved) == (rows, cols):
         return [list(r) for r in saved]
     init = ss.get(f"{p}_init", {}).get(name)
-    data = np.array(init, float) if (init is not None and np.shape(init) == (rows, cols)) else _default(name, rows, cols)
-    return [[("%g" % v) for v in row] for row in data]
+    if init is not None and np.shape(init) == (rows, cols):
+        # exemplos podem trazer expressões exatas (ex.: "1-exp(-1)"), mantidas como texto
+        return [[(v if isinstance(v, str) else "%g" % v) for v in row] for row in init]
+    return [[("%g" % v) for v in row] for row in _default(name, rows, cols)]
 
 
 def matrix_input(ctx: Inputs, p: str, name: str, rows: int, cols: int, tex: str):
@@ -357,8 +359,8 @@ def page_servo():
     ss.setdefault("sv_dom", DOM_C)
     c1, c2 = st.columns(2)
     discrete = c1.radio("Domínio", [DOM_C, DOM_D], horizontal=True, key="sv_dom") == DOM_D
-    labels = ({CONV_UFRN: "UFRN (apostila §7.18 / formulário): $[k_2\\ k_1] = [\\hat K + [0\\ 1]]"
-                          "\\begin{bmatrix}G-I & H\\\\ CG & CH\\end{bmatrix}^{-1}$",
+    labels = ({CONV_UFRN: "UFRN (formulário / resolução): $\\hat K = -[0\\cdots1]W_c(\\hat G)^{-1}q_c(\\hat G)$, "
+                          "$[k_2\\ k_1] = [-\\hat K + [0\\ 1]]M^{-1}$",
                CONV_ALT: "Clássico (Ogata/Franklin): sistema aumentado $A_a/B_a$"} if discrete else
               {CONV_UFRN: "UFRN (formulário oficial): $K_a = +[0\\cdots1]W_a^{-1}q_c(A_a)$",
                CONV_ALT: "Alternativo (Ogata): $K_a = -[0\\cdots1]W_a^{-1}q_c(A_a)$"})
