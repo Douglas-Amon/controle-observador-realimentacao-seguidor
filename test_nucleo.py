@@ -58,18 +58,34 @@ def test_uncontrollable_reports_error():
     assert "error" in ackermann_k(np.eye(2), np.array([[1], [0.]]), P("-1,-2"))
 
 
-@pytest.mark.parametrize("G,H,C,desired,k1,k2", [
+@pytest.mark.parametrize("G,H,C,desired,k2,k1", [
     ([[1, 0.6321], [0, 0.3679]], [[0.3679], [0.6321]], [[-2, 3]], "0.5+0.2i, 0.5-0.2i, -0.1",
-     [-2.1576, -1.5298], 0.2523),
+     [2.1576, 1.5298], -0.2523),
     ([[1, 0, 2], [0, 1, 0], [2, 3, -1]], [[-1], [2], [0]], [[1, 0, 1]],
-     "0.5+0.5i, 0.5-0.5i, -0.5+0.5i, -0.5-0.5i", [-1.3698, -1.7370, -1.4219], -0.1042),
+     "0.5+0.5i, 0.5-0.5i, -0.5+0.5i, -0.5-0.5i", [1.3698, 1.7370, 1.4219], 0.1042),
 ])
-def test_discrete_servo_ufrn_matches_formulario(G, H, C, desired, k1, k2):
+def test_discrete_servo_ufrn_matches_formulario(G, H, C, desired, k2, k1):
+    """Apostila §7.18: u(k) = −k₂x(k) + k₁v(k);  [k₂ k₁] = [K̂ + [0 1]] [[G−I, H],[CG, CH]]⁻¹."""
     d = P(desired)
     r = servo_discrete_ufrn(G, H, C, d)
-    assert np.allclose(r["k1"][0], k1, atol=2e-4)
-    assert r["k2"] == pytest.approx(k2, abs=2e-4)
-    assert np.allclose(poles(r["Acl"]), np.sort_complex(np.array(d)), atol=1e-3)
+    assert np.allclose(r["k2"][0], k2, atol=2e-4)
+    assert r["k1"] == pytest.approx(k1, abs=2e-4)
+    target = np.sort_complex(np.array(d))
+    assert np.allclose(poles(r["Acl"]), target, atol=1e-3)
+    assert np.allclose(poles(r["A46"]), target, atol=1e-3)   # matriz da eq. (7.46)
+
+
+def test_discrete_servo_tracks_step_with_zero_error():
+    G = np.array([[1, 0.6321], [0, 0.3679]])
+    H = np.array([[0.3679], [0.6321]])
+    C = np.array([[-2, 3.]])
+    r = servo_discrete_ufrn(G, H, C, P("0.5+0.2i, 0.5-0.2i, -0.1"))
+    x, v, ref = np.zeros((2, 1)), 0.0, 1.0
+    for _ in range(200):
+        v = v + ref - (C @ x).item()              # v(k) = v(k−1) + r(k) − y(k)
+        u = (-r["k2"] @ x).item() + r["k1"] * v   # u(k) = −k₂x(k) + k₁v(k)
+        x = G @ x + H * u
+    assert (C @ x).item() == pytest.approx(ref, abs=1e-6)
 
 
 def test_continuous_servo_both_conventions_reach_desired_poles():
