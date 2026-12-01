@@ -1,583 +1,367 @@
+<div align="center">
 
-# 🎛️ Bancada de Controle — Streamlit
+# 🎛️ Bancada de Controle
 
-Aplicativo desenvolvido para a disciplina **Projeto de Sistemas de Controle**, com seis módulos de resolução de exercícios de sistemas de controle.
+**Resolução passo a passo de exercícios de Projeto de Sistemas de Controle no espaço de estados**
 
-O aplicativo apresenta as resoluções **passo a passo**, incluindo cálculos intermediários, matrizes, equações matemáticas e verificações dos resultados.
+*DCA3701 · Projeto de Sistemas de Controle · UFRN*
 
-## 🚀 Acessar o aplicativo
+<br>
 
-[**[Abrir a Bancada de Controle no Streamlit]([[(https://controle-observador-realimentacao-seguidor-zrjvb3jpcwp8ongeqvo.streamlit.app/))])**](https://controle-observador-realimentacao-seguidor-zrjvb3jpcwp8ongeqvo.streamlit.app/)
+<a href="https://controle-observador-realimentacao-seguidor-zrjvb3jpcwp8ongeqvo.streamlit.app/">
+  <img src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" alt="Abrir no Streamlit" height="44">
+</a>
 
+### 👉 [**Abrir o aplicativo**](https://controle-observador-realimentacao-seguidor-zrjvb3jpcwp8ongeqvo.streamlit.app/) 👈
 
-## 📚 Módulos disponíveis
+<br>
 
-| Nº | Módulo | Funcionalidades |
-|---|---|---|
-| 1 | Análise de sistemas | Faddeev–LeVerrier, polos, estabilidade, controlabilidade e observabilidade |
-| 2 | Realimentação de estados | Fórmula de Ackermann, cálculo de ganhos e verificação da malha fechada |
-| 3 | Observador de estados | Ackermann dual, ganho do observador e verificação dos polos |
-| 4 | Discretização | Matrizes G e H pela transformada de Laplace (com exponencial da matriz aumentada como reserva) |
-| 5 | Formas canônicas | Representações canônicas e transformações de similaridade |
-| 6 | Seguidor de referência | Projeto contínuo e discreto pelas convenções UFRN e Ogata/Franklin |
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.36%2B-FF4B4B?logo=streamlit&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)
+![SymPy](https://img.shields.io/badge/SymPy-3B5526?logo=sympy&logoColor=white)
 
----
-
-## 🔬 1. Análise de sistemas
-
-O módulo realiza:
-
-- Cálculo do polinômio característico pelo método de Faddeev–LeVerrier, mostrando cada iteração.
-- Determinação dos autovalores (polos).
-- Análise de estabilidade no plano contínuo (s) ou discreto (z).
-- Construção da matriz de controlabilidade.
-- Construção da matriz de observabilidade.
-- Cálculo do determinante e do posto das matrizes.
-
-### Matriz de controlabilidade
-
-```text
-Wc = [B  AB  A²B  ...  A⁽ⁿ⁻¹⁾B]
-```
-
-### Matriz de observabilidade
-
-```text
-     [ C       ]
-Wo = [ CA      ]
-     [ CA²     ]
-     [ ...     ]
-     [ CA⁽ⁿ⁻¹⁾ ]
-```
-
-### Condições de controlabilidade e observabilidade
-
-Um sistema de ordem `n` é completamente controlável quando:
-
-```text
-posto(Wc) = n
-```
-
-É completamente observável quando:
-
-```text
-posto(Wo) = n
-```
-
-Para matrizes quadradas, também é possível verificar o determinante:
-
-```text
-det(Wc) != 0
-det(Wo) != 0
-```
+</div>
 
 ---
 
-## 🎯 2. Realimentação de estados
+## 📖 Sumário
 
-O módulo calcula o ganho de realimentação utilizando a fórmula de Ackermann.
-
-São apresentados:
-
-- Polinômio característico desejado.
-- Cálculo detalhado da matriz polinomial.
-- Matriz de controlabilidade.
-- Inversa da matriz de controlabilidade (somente o resultado).
-- Cálculo do ganho de realimentação.
-- Verificação dos polos da malha fechada.
-
-### Convenção de controle
-
-```text
-u = Kx
-```
-
-### Matriz de malha fechada
-
-```text
-Amf = A + BK
-```
-
-### Fórmula de Ackermann
-
-```text
-K = -enᵀ * inv(Wc) * qc(A)
-```
-
-Em que:
-
-```text
-enᵀ = [0  0  ...  1]
-```
-
-- `Wc`: matriz de controlabilidade.
-- `inv(Wc)`: inversa da matriz de controlabilidade.
-- `qc(A)`: polinômio característico desejado avaliado na matriz A.
-- `enᵀ`: vetor linha que seleciona a última linha da matriz resultante.
-
-A verificação é realizada comparando os autovalores de `Amf` com os polos desejados.
+- [Sobre](#-sobre)
+- [Módulos](#-módulos)
+- [Fórmulas e convenções](#-fórmulas-e-convenções)
+  - [1 · Análise](#1--análise)
+  - [2 · Realimentação de estados](#2--realimentação-de-estados)
+  - [3 · Observador de estados](#3--observador-de-estados)
+  - [4 · Discretização](#4--discretização)
+  - [5 · Formas canônicas](#5--formas-canônicas)
+  - [6 · Seguidor de referência](#6--seguidor-de-referência)
+- [Como digitar os valores](#️-como-digitar-os-valores)
+- [Exemplos das listas](#-exemplos-das-listas)
+- [Exportação](#-exportação)
+- [Executar localmente](#-executar-localmente)
+- [Estrutura do projeto](#️-estrutura-do-projeto)
 
 ---
 
-## 👁️ 3. Observador de estados
+## 💡 Sobre
 
-O módulo realiza o projeto de observadores pelo princípio da dualidade.
+O aplicativo resolve os exercícios da disciplina **mostrando cada etapa**: matrizes intermediárias, polinômios, inversas, ganhos e a verificação final dos polos. As fórmulas e a notação seguem o **formulário** e a **apostila** da disciplina.
 
-São apresentados:
+- ✅ Passo a passo com fórmulas renderizadas em LaTeX
+- ✅ Verificação automática: o app reconstrói a malha fechada e confere os polos
+- ✅ Exemplos das Listas 1 a 4 prontos para carregar
+- ✅ Exportação da resolução em HTML (com nome do aluno), LaTeX e Markdown
 
-- Polinômio característico desejado do observador.
-- Matriz de observabilidade.
-- Inversa da matriz de observabilidade.
-- Cálculo do ganho do observador.
-- Verificação dos autovalores da dinâmica do erro.
+---
 
-### Dinâmica do erro de estimação
+## 🧩 Módulos
 
-```text
-d(x_til)/dt = (A - LC) * x_til
+| | Módulo | O que calcula |
+|:-:|---|---|
+| 🔬 | **1 · Análise** | Polinômio característico (Faddeev–LeVerrier), polos, estabilidade, controlabilidade e observabilidade |
+| 🎯 | **2 · Realimentação de estados** | Ganho $K$ por Ackermann e verificação da malha fechada |
+| 👁️ | **3 · Observador de estados** | Ganho $L$ por Ackermann (dual) e verificação de $A - LC$ |
+| ⏱️ | **4 · Discretização** | Matrizes $G$ e $H$ pela transformada de Laplace |
+| 🔄 | **5 · Formas canônicas** | Formas controlável e observável, a partir da FT ou por similaridade |
+| 🎛️ | **6 · Seguidor de referência** | Seguidor para degrau, contínuo e discreto |
+
+Análise, realimentação, observador e seguidor aceitam sistemas **contínuos** (plano $s$) ou **discretos** (plano $z$).
+
+---
+
+## 📐 Fórmulas e convenções
+
+### 1 · Análise
+
+```math
+W_c = \begin{bmatrix} B & AB & \cdots & A^{n-1}B \end{bmatrix}
+\qquad
+W_o = \begin{bmatrix} C \\ CA \\ \vdots \\ CA^{n-1} \end{bmatrix}
 ```
 
-Em que `x_til` representa o erro de estimação.
+Controlável se $\operatorname{posto}(W_c) = n$ e observável se $\operatorname{posto}(W_o) = n$. Estável se todos os polos têm parte real negativa (contínuo) ou módulo menor que 1 (discreto).
 
-### Matriz do observador
+---
 
-```text
-Ao = A - LC
-```
+### 2 · Realimentação de estados
 
-### Ganho do observador
+Lei de controle $u = Kx$, malha fechada $A + BK$:
 
-Para um sistema SISO observável:
-
-```text
-L = qo(A) * inv(Wo) * en
-```
-
-Em que:
-
-```text
-     [0]
-en = [0]
-     [.]
-     [1]
-```
-
-- `qo(A)`: polinômio característico desejado do observador avaliado em A.
-- `Wo`: matriz de observabilidade.
-- `en`: último vetor da base canônica.
-
-A verificação é realizada pelos autovalores de:
-
-```text
-A - LC
+```math
+K = -\begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix} W_c^{-1}\, q_c(A)
 ```
 
 ---
 
-## ⏱️ 4. Discretização
+### 3 · Observador de estados
 
-O módulo converte modelos contínuos para discretos (retentor de ordem zero) pelo método da **transformada de Laplace**, o mesmo do formulário da disciplina.
+Dinâmica do erro $\dot{\tilde x} = (A - LC)\,\tilde x$:
 
-### Modelo contínuo → discreto
-
-```text
-dx(t)/dt = Ax(t) + Bu(t)   ⟹   x[k+1] = Gx[k] + Hu[k]
-```
-
-### Passo a passo
-
-```text
-1. sI - A e det(sI - A)                (polos)
-2. (sI - A)⁻¹                          (funções racionais de s)
-3. frações parciais de cada elemento
-4. e^(At) = L⁻¹{ (sI - A)⁻¹ }          (matriz em função de t)
-5. G = e^(AT)                          (avalia em t = T)
-6. H = integral de 0 até T de e^(Aτ)·B dτ
-```
-
-O cálculo é simbólico (SymPy) e o resultado é conferido contra a exponencial numérica da matriz.
-
-### Quando o Laplace simbólico não é viável
-
-Se os polos não têm forma fechada simples (fator irredutível de grau > 2) ou a ordem é maior que 4, o aplicativo avisa e usa a exponencial da matriz aumentada:
-
-```text
-         [ A  B ]       [ G  H ]
-exp( T · [      ] )  =  [      ]
-         [ 0  0 ]       [ 0  I ]
+```math
+L = q_o(A)\, W_o^{-1} \begin{bmatrix} 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix}
 ```
 
 ---
 
-## 🔄 5. Formas canônicas
+### 4 · Discretização
 
-O módulo permite obter representações em espaço de estados a partir de:
+Mesmo método do formulário (transformada de Laplace), feito simbolicamente com SymPy:
 
-- Função de transferência.
-- Matrizes de espaço de estados.
-- Transformações de similaridade.
-- Procedimentos de Ogata.
-
-### Transformação de estados
-
-```text
-x = Tz
+```math
+e^{At} = \mathcal{L}^{-1}\left\{ (sI - A)^{-1} \right\},
+\qquad
+G = e^{AT},
+\qquad
+H = \left( \int_0^T e^{A\tau}\, d\tau \right) B
 ```
 
-### Matrizes transformadas
+O resultado é conferido com a exponencial numérica da matriz.
 
-```text
-A_barra = inv(T) * A * T
-```
-
-```text
-B_barra = inv(T) * B
-```
-
-```text
-C_barra = C * T
-```
-
-Em que:
-
-- `T`: matriz de transformação não singular.
-- `inv(T)`: inversa da matriz de transformação.
-- `A_barra`: matriz de estados transformada.
-- `B_barra`: matriz de entrada transformada.
-- `C_barra`: matriz de saída transformada.
-
-O aplicativo apresenta as expressões simbólicas gerais e os valores numéricos calculados.
+> [!NOTE]
+> Se os polos não têm forma fechada simples (fator de grau maior que 2) ou a ordem passa de 4, o app avisa e usa a exponencial da matriz aumentada:
+> $\exp\left(T \begin{bmatrix} A & B \\ 0 & 0 \end{bmatrix}\right) = \begin{bmatrix} G & H \\ 0 & I \end{bmatrix}$
 
 ---
 
-## 🎛️ 6. Seguidor de referência
+### 5 · Formas canônicas
 
-O módulo realiza projetos de seguidores de referência para sistemas contínuos e discretos.
+Para $G(s) = \dfrac{\beta_1 s^{n-1} + \cdots + \beta_n}{s^n + \alpha_1 s^{n-1} + \cdots + \alpha_n}$:
 
-São consideradas diferentes convenções de sinal utilizadas na disciplina e em referências clássicas.
+| Forma canônica controlável | Forma canônica observável |
+|:-:|:-:|
+| $A = \begin{bmatrix} 0 & 1 & \cdots & 0 \\ \vdots & & \ddots & \vdots \\ -\alpha_n & -\alpha_{n-1} & \cdots & -\alpha_1 \end{bmatrix}$ | $A = \begin{bmatrix} 0 & \cdots & 0 & -\alpha_n \\ 1 & \cdots & 0 & -\alpha_{n-1} \\ \vdots & \ddots & & \vdots \\ 0 & \cdots & 1 & -\alpha_1 \end{bmatrix}$ |
+| $B = \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix}^T$ | $B = \begin{bmatrix} \beta_n & \cdots & \beta_1 \end{bmatrix}^T$ |
+| $C = \begin{bmatrix} \beta_n & \cdots & \beta_1 \end{bmatrix}$ | $C = \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix}$ |
 
-### 6.1. Seguidor contínuo — Convenção UFRN
-
-Define-se o erro:
-
-```text
-e = y - r
-```
-
-### Matriz aumentada
-
-Para a ordem de estados aumentados `(xi, x)`:
-
-```text
-     [ 0  C ]
-Aa = [      ]
-     [ 0  A ]
-```
-
-### Vetor de entrada aumentado
-
-```text
-     [ 0 ]
-Ba = [   ]
-     [ B ]
-```
-
-### Ganho aumentado
-
-```text
-Ka = [0  ...  1] * inv(Wa) * qc(Aa)
-```
-
-Em que:
-
-- `Wa`: matriz de controlabilidade do sistema aumentado.
-- `qc(Aa)`: polinômio desejado avaliado na matriz aumentada.
-
-### Lei de controle
-
-```text
-u = -k1 * integral(e dt) - K2*x
-```
-
-### Matriz de malha fechada
-
-```text
-Amf = Aa - Ba*Ka
-```
+A partir de $(A, B, C)$, a forma controlável é obtida por similaridade (Ogata), com $T = (W_c \hat W)^{-1}$, $\tilde A = TAT^{-1}$, $\tilde B = TB$ e $\tilde C = CT^{-1}$.
 
 ---
 
-### 6.2. Seguidor contínuo — Convenção Ogata
+### 6 · Seguidor de referência
 
-### Matriz aumentada
+#### 🟢 Discreto — convenção UFRN (formulário da Lista 4 / apostila §7.18)
 
-```text
-     [ 0  C ]
-Aa = [      ]
-     [ 0  A ]
+> [!TIP]
+> Essa é a convenção das resoluções da Lista 4. As etapas do app têm os mesmos nomes da resolução: *Matrizes do sistema auxiliar → Matriz de controlabilidade e inversa → Polinômio característico desejado → Ganho auxiliar → Matriz M e inversa → Ganhos finais*.
+
+**Lei de controle** (eq. 7.44):
+
+```math
+v(k) = v(k-1) + r(k) - y(k),
+\qquad
+u(k) = -k_2\, x(k) + k_1\, v(k)
 ```
 
-### Ganho aumentado
+$k_2$ é o ganho dos estados (vetor linha) e $k_1$ é o ganho do integrador $v$ (escalar).
 
-```text
-Ka = -[0  ...  1] * inv(Wa) * qc(Aa)
+**Sistema auxiliar**, com $x_e(k) = x(k) - x(\infty)$ e $u_e(k) = u(k) - u(\infty)$:
+
+```math
+\begin{bmatrix} x_e(k+1) \\ u_e(k+1) \end{bmatrix}
+=
+\underbrace{\begin{bmatrix} G & H \\ 0 & 0 \end{bmatrix}}_{\hat G}
+\begin{bmatrix} x_e(k) \\ u_e(k) \end{bmatrix}
++
+\underbrace{\begin{bmatrix} 0 \\ 1 \end{bmatrix}}_{\hat H} w(k)
 ```
 
-### Lei de controle
+**Ganho auxiliar** e **ganhos finais**:
 
-```text
-u = k1 * integral(e dt) + K2*x
+```math
+\hat K = -\begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix} W_c(\hat G)^{-1}\, q_c(\hat G)
 ```
 
-### Matriz de malha fechada
-
-```text
-Amf = Aa + Ba*Ka
+```math
+M = \begin{bmatrix} G - I & H \\ CG & CH \end{bmatrix},
+\qquad
+\begin{bmatrix} k_2 & k_1 \end{bmatrix} = \left[ -\hat K + \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix} \right] M^{-1}
 ```
 
-A principal diferença em relação à convenção UFRN está no sinal adotado para o ganho e na lei de controle.
+> [!IMPORTANT]
+> **Sobre o sinal de $\hat K$.** No formulário, a fórmula dos ganhos aparece como $[\hat K + [0\ 1]]\,M^{-1}$, escrita para o $\hat K$ da apostila, que não tem o sinal negativo. Com o $\hat K$ do formulário (já negativo), ele entra com o sinal trocado. É essa conta que reproduz os números da resolução. Somar o $\hat K$ negativo direto leva a polos errados.
 
----
+**Resultados de referência (Lista 4):**
 
-### 6.3. Seguidor discreto — Convenção UFRN (apostila §7.18 / formulário da Lista 4)
-
-Notação idêntica à da apostila (eqs. 7.44–7.48) e do formulário do 4º Exercício da 3ª Unidade.
-
-### Integrador do erro e lei de controle (eq. 7.44)
-
-```text
-v(k) = v(k-1) + r(k) - y(k)          e(k) = r(k) - y(k)
-u(k) = -k2*x(k) + k1*v(k)
-```
-
-- `k2`: ganho dos estados (vetor linha 1×n)
-- `k1`: ganho do integrador `v` (escalar)
-
-### Sistema auxiliar (formulário)
-
-```text
-[ x_e(k+1) ]   [ G  H ] [ x_e(k) ]   [ 0 ]
-[ u_e(k+1) ] = [ 0  0 ] [ u_e(k) ] + [ 1 ] w(k)        ξ(k+1) = Ĝ ξ(k) + Ĥ w(k)
-```
-
-com `x_e(k) = x(k) - x(∞)`, `u_e(k) = u(k) - u(∞)` e realimentação `w(k) = K̂ ξ(k)` (malha `Ĝ + ĤK̂`).
-
-### Ganho auxiliar (formulário)
-
-```text
-K̂ = -[0  0  ...  1] * inv(Wc(Ĝ)) * qc(Ĝ)          Wc(Ĝ) = [Ĥ  ĜĤ  ...  Ĝ^n Ĥ]
-```
-
-### Matriz M e ganhos finais
-
-```text
-    [ G - I   H  ]
-M = [            ]          [k2  k1] = [ -K̂ + [0 ... 0 1] ] * inv(M)
-    [  CG    CH  ]
-```
-
-> **Sobre o sinal de K̂:** o formulário escreve `[k2 k1] = [K̂ + [0 1]] M⁻¹` para o K̂ da apostila,
-> que não tem o sinal negativo. Com o K̂ do formulário (já negativo), o termo entra trocado:
-> `-K̂ + [0 1]`. É essa a conta que reproduz os números da resolução: K̂ = [−0,5047 −0,4374 −0,4679]
-> leva a [k2 k1] = [2,1576 1,5298 −0,2523]. Somar o K̂ negativo direto daria [−0,1576 0,4703 0,2523],
-> com polos errados.
-
-### Verificação
-
-O app monta a matriz dinâmica da eq. (7.46), nas variáveis `(x, u)`,
-
-```text
-[        G                    H          ]
-[ k2 - k2*G - k1*CG    1 - k2*H - k1*CH  ]
-```
-
-e também a malha fechada real em `(x, v)`, conferindo se os autovalores coincidem com os polos desejados.
-
-### Resultados de referência (Lista 4)
-
-| Questão | Polos | K̂ | k2 | k1 |
+| Questão | Polos | $\hat K$ | $k_2$ | $k_1$ |
 |---|---|---|---|---|
-| Q1 c) | 0,5 ± 0,2i ; −0,1 | [−0,5047 −0,4374 −0,4679] | [2,1576  1,5298] | −0,2523 |
-| Q2 | ±0,5 ± 0,5i | [−3,1562 −4,5781 0 −1] | [1,3698  1,737  1,4219] | 0,1042 |
+| Q1 c) | $0{,}5 \pm 0{,}2i$; $-0{,}1$ | $[-0{,}5047\ \ -0{,}4374\ \ -0{,}4679]$ | $[2{,}1576\ \ 1{,}5298]$ | $-0{,}2523$ |
+| Q2 | $\pm 0{,}5 \pm 0{,}5i$ | $[-3{,}1562\ \ -4{,}5781\ \ 0\ \ -1]$ | $[1{,}3698\ \ 1{,}737\ \ 1{,}4219]$ | $0{,}1042$ |
 
-Na Q2, a resolução anota k1 = 0,1049. O valor exato é 5/48 ≈ 0,1042, provavelmente um erro de digitação.
+> [!NOTE]
+> Na Q2 a resolução anota $k_1 = 0{,}1049$. O valor exato é $5/48 \approx 0{,}1042$, provavelmente um erro de digitação.
+
+O app confere o resultado pelos autovalores da matriz da eq. (7.46):
+
+```math
+\begin{bmatrix} G & H \\ k_2 - k_2 G - k_1 CG & 1 - k_2 H - k_1 CH \end{bmatrix}
+```
+
+<details>
+<summary><b>🔵 Contínuo — convenção UFRN</b></summary>
+
+<br>
+
+Erro $e = y - r$, estados aumentados $(\xi, x)$ com $\dot\xi = e$:
+
+```math
+A_a = \begin{bmatrix} 0 & C \\ 0 & A \end{bmatrix},
+\qquad
+B_a = \begin{bmatrix} 0 \\ B \end{bmatrix},
+\qquad
+K_a = \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix} W_a^{-1}\, q_c(A_a) = \begin{bmatrix} k_1 & K_2 \end{bmatrix}
+```
+
+```math
+u(t) = -k_1 \int_0^t e(\tau)\, d\tau - K_2\, x(t),
+\qquad
+\text{malha fechada: } A_a - B_a K_a
+```
+
+</details>
+
+<details>
+<summary><b>⚪ Contínuo — convenção Ogata (alternativa)</b></summary>
+
+<br>
+
+Mesmas $A_a$ e $B_a$, com o sinal negativo do Ackermann clássico:
+
+```math
+K_a = -\begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix} W_a^{-1}\, q_c(A_a),
+\qquad
+u(t) = k_1 \int_0^t e(\tau)\, d\tau + K_2\, x(t),
+\qquad
+\text{malha fechada: } A_a + B_a K_a
+```
+
+</details>
+
+<details>
+<summary><b>⚪ Discreto — convenção clássica (alternativa)</b></summary>
+
+<br>
+
+```math
+\xi(k+1) = \xi(k) + y(k) - r(k),
+\qquad
+A_a = \begin{bmatrix} 1 & C \\ 0 & G \end{bmatrix},
+\qquad
+B_a = \begin{bmatrix} 0 \\ H \end{bmatrix}
+```
+
+```math
+K_a = -\begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix} W_a^{-1}\, q_c(A_a),
+\qquad
+u(k) = k_1\, \xi(k) + K_2\, x(k)
+```
+
+</details>
 
 ---
 
-### 6.4. Seguidor discreto — Convenção clássica
+## ⌨️ Como digitar os valores
 
-### Matriz aumentada
+**Matrizes:** células editáveis que aceitam números e expressões.
 
-```text
-     [ 1  C ]
-Aa = [      ]
-     [ 0  G ]
-```
+| Você digita | Significa |
+|---|---|
+| `0.5` ou `0,5` | 0,5 |
+| `1/3` | 0,3333… |
+| `-2*pi`, `sqrt(2)` | constantes e funções |
+| `exp(-1)`, `1-exp(-1)` | valores exatos (como $e^{-1}$) |
+| `1e-3`, `2^3` | notação científica e potência |
 
-### Ganho aumentado
+**Polos desejados:** separados por vírgula.
 
-```text
-Ka = -[0  ...  1] * inv(Wa) * qc(Aa)
-```
+| Você digita | Polos |
+|---|---|
+| `-2+1i, -2-1i, -10` | $-2 \pm i$ e $-10$ |
+| `-2±1i, -10` | o mesmo (o `±` gera o par conjugado) |
 
-### Lei de controle
-
-```text
-u = k1*xi + K2*x
-```
-
-### Matriz de malha fechada
-
-```text
-Amf = Aa + Ba*Ka
-```
-
-### Verificação dos resultados
-
-Em todos os casos, o aplicativo reconstrói a matriz real de malha fechada e verifica se os polos obtidos coincidem com os polos desejados.
+> [!WARNING]
+> Polos complexos precisam vir em pares conjugados para que os ganhos sejam reais.
 
 ---
 
-## 📝 Entrada de dados
+## 📚 Exemplos das listas
 
-### Matrizes
+A aba **📚 Exemplos das listas** carrega o exercício no módulo certo, já preenchido:
 
-As matrizes são preenchidas em células editáveis.
-
-São aceitas expressões como:
-
-```text
-0.5
-0,5
-1/3
--2*pi
-sqrt(2)
-1e-3
-2^3
-```
-
-### Polos desejados
-
-Exemplo de polos reais e complexos:
-
-```text
--2+1i, -2-1i, -10
-```
-
-Também é possível utilizar:
-
-```text
--2±1i
-```
-
-O aplicativo interpreta automaticamente o par conjugado.
-
-Os polos complexos devem aparecer em pares conjugados para projetos com matrizes e ganhos reais.
+| Lista | Conteúdo | Exemplos |
+|---|---|:-:|
+| Lista 1 · 1º Exercício | Análise, realimentação, observador, formas canônicas | 9 |
+| Lista 2 · 2º Exercício | Formas canônicas e seguidor de referência contínuo | 7 |
+| Lista 3 · 3º Exercício da 3ª Unidade | Análise, realimentação e observador discretos; discretização | 6 |
+| Lista 4 · 4º Exercício da 3ª Unidade | Forma canônica, $G$ e $H$, seguidor de referência discreto | 4 |
 
 ---
 
-## 📂 Exemplos resolvidos
+## 📄 Exportação
 
-A aba **Exemplos** disponibiliza questões das Listas 1, 2, 3 e 4 da disciplina. A Lista 3 corresponde ao *3º Exercício da 3ª Unidade* e a Lista 4 ao *4º Exercício da 3ª Unidade*.
+Cada resolução pode ser baixada como:
 
-Os dados podem ser carregados diretamente nos módulos para acompanhar o desenvolvimento dos cálculos.
+| Formato | Conteúdo |
+|---|---|
+| `.html` | Página completa com o **nome do(a) aluno(a)** no cabeçalho e botão para imprimir ou salvar em PDF. As fórmulas usam KaTeX, que é carregado da internet. |
+| `.tex` | Documento LaTeX (compile com `pdflatex arquivo.tex`) |
+| `.md` | Documento Markdown |
 
----
-
-## 📄 Exportação dos resultados
-
-Cada resolução pode ser exportada nos formatos:
-
-- `.html` — página autônoma com **o nome do(a) aluno(a)** no cabeçalho e a solução completa (digite o nome no campo acima do botão; o botão fica ativo depois disso). Tem botão para imprimir/salvar em PDF. As fórmulas são desenhadas pelo KaTeX via internet.
-- `.tex` — documento LaTeX.
-- `.md` — documento Markdown.
-
-Os arquivos LaTeX podem ser compilados utilizando:
-
-```bash
-pdflatex arquivo.tex
-```
+> O botão do HTML só fica ativo depois que o nome é digitado.
 
 ---
 
-## 💻 Como executar localmente
-
-### 1. Instalar as dependências
+## 💻 Executar localmente
 
 ```bash
 pip install -r requirements.txt
-```
-
-### 2. Executar o aplicativo
-
-```bash
 streamlit run app.py
 ```
 
-### 3. Acessar no navegador
+O app abre em <http://localhost:8501>.
 
-Normalmente, o Streamlit disponibiliza o aplicativo em:
+**Testes:**
 
-```text
-http://localhost:8501
+```bash
+python -m pytest -q
 ```
 
----
+<details>
+<summary><b>☁️ Publicar no Streamlit Community Cloud</b></summary>
 
-## ☁️ Publicação no Streamlit Community Cloud
+<br>
 
-1. Envie os arquivos do projeto para um repositório no GitHub.
-2. Acesse [Streamlit Community Cloud](https://streamlit.io/cloud).
-3. Crie um novo aplicativo.
-4. Selecione o repositório do projeto.
-5. Informe `app.py` como arquivo principal.
-6. Realize a publicação.
+1. Envie o projeto para um repositório no GitHub.
+2. Acesse [share.streamlit.io](https://share.streamlit.io) e crie um novo app.
+3. Escolha o repositório e informe `app.py` como arquivo principal.
+4. Publique. A cada commit na branch, o app é atualizado.
 
-Os arquivos Python devem permanecer na mesma pasta para que as importações funcionem corretamente.
+</details>
 
 ---
 
 ## 🗂️ Estrutura do projeto
 
 ```text
-controle_app/
-├── app.py
-├── exemplos.py
-├── latex.py
-├── modulos.py
-├── nucleo.py
-├── requirements.txt
-├── README.md
-└── tests/
-    └── test_nucleo.py
-```
-
-### Descrição dos arquivos
-
-| Arquivo | Função |
-|---|---|
-| `app.py` | Interface gráfica Streamlit |
-| `nucleo.py` | Álgebra linear, Ackermann, discretização, formas canônicas, seguidor e parsers |
-| `modulos.py` | Montagem das resoluções passo a passo |
-| `latex.py` | Formatação matemática e exportação |
-| `exemplos.py` | Exercícios e exemplos das listas |
-| `requirements.txt` | Dependências Python |
-| `tests/test_nucleo.py` | Testes automatizados |
-
----
-
-## 🧪 Testes
-
-Para executar os testes do núcleo:
-
-```bash
-python -m pytest -q
+.
+├── app.py             # Interface Streamlit
+├── nucleo.py          # Álgebra linear, Ackermann, discretização, formas canônicas, seguidor, parsers
+├── modulos.py         # Montagem das resoluções passo a passo
+├── latex.py           # Formatação matemática e exportação (HTML, LaTeX, Markdown)
+├── exemplos.py        # Exercícios das Listas 1 a 4
+├── test_nucleo.py     # Testes automatizados (pytest)
+├── requirements.txt   # streamlit, numpy, pandas, sympy
+└── .devcontainer/     # Ambiente para Codespaces
 ```
 
 ---
 
-## 🎓 Finalidade acadêmica
+<div align="center">
 
-Este aplicativo foi desenvolvido como ferramenta de apoio ao estudo de **Projeto de Sistemas de Controle**, permitindo visualizar os procedimentos matemáticos envolvidos na análise e no projeto de sistemas de controle.
+🎓 Ferramenta de apoio ao estudo de **Projeto de Sistemas de Controle**: o objetivo é deixar visível cada passo dos métodos, das matrizes intermediárias até a verificação dos polos.
 
-O objetivo é facilitar a compreensão dos métodos por meio de resoluções detalhadas, cálculos intermediários e verificações numéricas.
+<br>
+
+[![Abrir no Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://controle-observador-realimentacao-seguidor-zrjvb3jpcwp8ongeqvo.streamlit.app/)
+
+</div>
