@@ -360,26 +360,27 @@ u(k) = -k2*x(k) + k1*v(k)
 [ u_e(k+1) ] = [ 0  0 ] [ u_e(k) ] + [ 1 ] w(k)        ξ(k+1) = Ĝ ξ(k) + Ĥ w(k)
 ```
 
-com `x_e(k) = x(k) - x(∞)`, `u_e(k) = u(k) - u(∞)` e realimentação `w(k) = -K̂ ξ(k)`.
+com `x_e(k) = x(k) - x(∞)`, `u_e(k) = u(k) - u(∞)` e realimentação `w(k) = K̂ ξ(k)` (malha `Ĝ + ĤK̂`).
 
-### Ganho auxiliar (Ackermann)
-
-```text
-K̂ = [0  0  ...  1] * inv(Wc) * qc(Ĝ)          Wc = [Ĥ  ĜĤ  ...  Ĝ^n Ĥ]
-```
-
-### Ganhos do seguidor (eq. 7.48)
+### Ganho auxiliar (formulário)
 
 ```text
-                         [ G - I   H  ]^-1
-[k2  k1] = [ K̂ + [0 1] ] [            ]
-                         [  CG    CH  ]
+K̂ = -[0  0  ...  1] * inv(Wc(Ĝ)) * qc(Ĝ)          Wc(Ĝ) = [Ĥ  ĜĤ  ...  Ĝ^n Ĥ]
 ```
 
-> **Sobre o sinal de K̂:** o formulário imprime `K̂ = -[0 … 1] Wc⁻¹ qc(Ĝ)`, que corresponde à convenção
-> `w(k) = +K̂ ξ(k)`. A eq. (7.48), com `K̂ + [0 1]`, exige o K̂ da convenção `w(k) = -K̂ ξ(k)` (apostila).
-> Aplicar o sinal negativo diretamente na eq. (7.48) leva a polos errados — o app usa a forma consistente
-> e mostra essa observação no passo a passo.
+### Matriz M e ganhos finais
+
+```text
+    [ G - I   H  ]
+M = [            ]          [k2  k1] = [ -K̂ + [0 ... 0 1] ] * inv(M)
+    [  CG    CH  ]
+```
+
+> **Sobre o sinal de K̂:** o formulário escreve `[k2 k1] = [K̂ + [0 1]] M⁻¹` para o K̂ da apostila,
+> que não tem o sinal negativo. Com o K̂ do formulário (já negativo), o termo entra trocado:
+> `-K̂ + [0 1]`. É essa a conta que reproduz os números da resolução: K̂ = [−0,5047 −0,4374 −0,4679]
+> leva a [k2 k1] = [2,1576 1,5298 −0,2523]. Somar o K̂ negativo direto daria [−0,1576 0,4703 0,2523],
+> com polos errados.
 
 ### Verificação
 
@@ -394,10 +395,12 @@ e também a malha fechada real em `(x, v)`, conferindo se os autovalores coincid
 
 ### Resultados de referência (Lista 4)
 
-| Questão | Polos | k2 | k1 |
-|---|---|---|---|
-| Q1 c) | 0,5 ± 0,2i ; −0,1 | [2,1576  1,5297] | −0,2523 |
-| Q2 | ±0,5 ± 0,5i | [1,3698  1,7370  1,4219] | 0,1042 |
+| Questão | Polos | K̂ | k2 | k1 |
+|---|---|---|---|---|
+| Q1 c) | 0,5 ± 0,2i ; −0,1 | [−0,5047 −0,4374 −0,4679] | [2,1576  1,5298] | −0,2523 |
+| Q2 | ±0,5 ± 0,5i | [−3,1562 −4,5781 0 −1] | [1,3698  1,737  1,4219] | 0,1042 |
+
+Na Q2, a resolução anota k1 = 0,1049. O valor exato é 5/48 ≈ 0,1042, provavelmente um erro de digitação.
 
 ---
 
