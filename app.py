@@ -421,6 +421,7 @@ for _k in (["an_dom", "dz_T", "cn_mode", "cn_den", "cn_num", "sv_dom", "sv_conv"
         ss[_k] = ss[_k]
 st.sidebar.title("🎛️ Projeto de Sistemas de Controle no Espaço de Estados")
 st.sidebar.caption("DCA3701 - Projeto de Sistemas de Controle")
+st.sidebar.caption("Aluno: Douglas Amon Passos dos Anjos")
 page = st.sidebar.radio("Módulo", list(PAGES.values()), key="pagina")
 sidebar_help()
 
