@@ -9,7 +9,7 @@
 <br>
 
 <a href="https://controle-observador-realimentacao-seguidor-zrjvb3jpcwp8ongeqvo.streamlit.app/">
-  <img src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" alt="Abrir no Streamlit" height="44">
+  <img src="https://img.shields.io/badge/▶_ABRIR_O_APLICATIVO-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white&labelColor=262730" alt="Abrir o aplicativo no Streamlit" height="48">
 </a>
 
 ### 👉 [**Abrir o aplicativo**](https://controle-observador-realimentacao-seguidor-zrjvb3jpcwp8ongeqvo.streamlit.app/) 👈
@@ -80,7 +80,7 @@ W_c = \begin{bmatrix} B & AB & \cdots & A^{n-1}B \end{bmatrix}
 W_o = \begin{bmatrix} C \\ CA \\ \vdots \\ CA^{n-1} \end{bmatrix}
 ```
 
-Controlável se $\operatorname{posto}(W_c) = n$ e observável se $\operatorname{posto}(W_o) = n$. Estável se todos os polos têm parte real negativa (contínuo) ou módulo menor que 1 (discreto).
+Controlável se $\mathrm{posto}(W_c) = n$ e observável se $\mathrm{posto}(W_o) = n$. Estável se todos os polos têm parte real negativa (contínuo) ou módulo menor que 1 (discreto).
 
 ---
 
@@ -120,7 +120,10 @@ O resultado é conferido com a exponencial numérica da matriz.
 
 > [!NOTE]
 > Se os polos não têm forma fechada simples (fator de grau maior que 2) ou a ordem passa de 4, o app avisa e usa a exponencial da matriz aumentada:
-> $\exp\left(T \begin{bmatrix} A & B \\ 0 & 0 \end{bmatrix}\right) = \begin{bmatrix} G & H \\ 0 & I \end{bmatrix}$
+
+```math
+\exp\left(T \begin{bmatrix} A & B \\ 0 & 0 \end{bmatrix}\right) = \begin{bmatrix} G & H \\ 0 & I \end{bmatrix}
+```
 
 ---
 
@@ -128,11 +131,25 @@ O resultado é conferido com a exponencial numérica da matriz.
 
 Para $G(s) = \dfrac{\beta_1 s^{n-1} + \cdots + \beta_n}{s^n + \alpha_1 s^{n-1} + \cdots + \alpha_n}$:
 
-| Forma canônica controlável | Forma canônica observável |
-|:-:|:-:|
-| $A = \begin{bmatrix} 0 & 1 & \cdots & 0 \\ \vdots & & \ddots & \vdots \\ -\alpha_n & -\alpha_{n-1} & \cdots & -\alpha_1 \end{bmatrix}$ | $A = \begin{bmatrix} 0 & \cdots & 0 & -\alpha_n \\ 1 & \cdots & 0 & -\alpha_{n-1} \\ \vdots & \ddots & & \vdots \\ 0 & \cdots & 1 & -\alpha_1 \end{bmatrix}$ |
-| $B = \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix}^T$ | $B = \begin{bmatrix} \beta_n & \cdots & \beta_1 \end{bmatrix}^T$ |
-| $C = \begin{bmatrix} \beta_n & \cdots & \beta_1 \end{bmatrix}$ | $C = \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix}$ |
+**Forma canônica controlável**
+
+```math
+A = \begin{bmatrix} 0 & 1 & \cdots & 0 \\ \vdots & & \ddots & \vdots \\ 0 & 0 & \cdots & 1 \\ -\alpha_n & -\alpha_{n-1} & \cdots & -\alpha_1 \end{bmatrix},
+\qquad
+B = \begin{bmatrix} 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix},
+\qquad
+C = \begin{bmatrix} \beta_n & \beta_{n-1} & \cdots & \beta_1 \end{bmatrix}
+```
+
+**Forma canônica observável**
+
+```math
+A = \begin{bmatrix} 0 & \cdots & 0 & -\alpha_n \\ 1 & \cdots & 0 & -\alpha_{n-1} \\ \vdots & \ddots & & \vdots \\ 0 & \cdots & 1 & -\alpha_1 \end{bmatrix},
+\qquad
+B = \begin{bmatrix} \beta_n \\ \beta_{n-1} \\ \vdots \\ \beta_1 \end{bmatrix},
+\qquad
+C = \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix}
+```
 
 A partir de $(A, B, C)$, a forma controlável é obtida por similaridade (Ogata), com $T = (W_c \hat W)^{-1}$, $\tilde A = TAT^{-1}$, $\tilde B = TB$ e $\tilde C = CT^{-1}$.
 
@@ -362,6 +379,8 @@ python -m pytest -q
 
 <br>
 
-[![Abrir no Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://controle-observador-realimentacao-seguidor-zrjvb3jpcwp8ongeqvo.streamlit.app/)
+<a href="https://controle-observador-realimentacao-seguidor-zrjvb3jpcwp8ongeqvo.streamlit.app/">
+  <img src="https://img.shields.io/badge/▶_ABRIR_O_APLICATIVO-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white&labelColor=262730" alt="Abrir o aplicativo no Streamlit" height="40">
+</a>
 
 </div>
