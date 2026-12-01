@@ -339,59 +339,65 @@ A principal diferença em relação à convenção UFRN está no sinal adotado p
 
 ---
 
-### 6.3. Seguidor discreto — Convenção UFRN
+### 6.3. Seguidor discreto — Convenção UFRN (apostila §7.18 / formulário da Lista 4)
 
-### Matriz aumentada
+Notação idêntica à da apostila (eqs. 7.44–7.48) e do formulário do 4º Exercício da 3ª Unidade.
 
-```text
-       [ G  H ]
-G_hat = [      ]
-       [ 0  0 ]
-```
-
-### Vetor de entrada aumentado
+### Integrador do erro e lei de controle (eq. 7.44)
 
 ```text
-        [ 0 ]
-        [ . ]
-H_hat = [ . ]
-        [ 0 ]
-        [ 1 ]
+v(k) = v(k-1) + r(k) - y(k)          e(k) = r(k) - y(k)
+u(k) = -k2*x(k) + k1*v(k)
 ```
 
-### Ganho auxiliar
+- `k2`: ganho dos estados (vetor linha 1×n)
+- `k1`: ganho do integrador `v` (escalar)
+
+### Sistema auxiliar (formulário)
 
 ```text
-K_hat = [0  ...  1] * inv(Wc) * qc(G_hat)
+[ x_e(k+1) ]   [ G  H ] [ x_e(k) ]   [ 0 ]
+[ u_e(k+1) ] = [ 0  0 ] [ u_e(k) ] + [ 1 ] w(k)        ξ(k+1) = Ĝ ξ(k) + Ĥ w(k)
 ```
 
-### Transformação dos ganhos
+com `x_e(k) = x(k) - x(∞)`, `u_e(k) = u(k) - u(∞)` e realimentação `w(k) = -K̂ ξ(k)`.
+
+### Ganho auxiliar (Ackermann)
 
 ```text
-[K  -kI] = (K_hat + enᵀ) * inv(M)
+K̂ = [0  0  ...  1] * inv(Wc) * qc(Ĝ)          Wc = [Ĥ  ĜĤ  ...  Ĝ^n Ĥ]
 ```
 
-Em que:
-
-- `M`: matriz de transformação utilizada no procedimento.
-- `K_hat`: ganho auxiliar.
-- `kI`: ganho integral.
-- `enᵀ`: vetor linha da base canônica.
-
-### Lei de controle
+### Ganhos do seguidor (eq. 7.48)
 
 ```text
-u = k1*x + k2*xi
+                         [ G - I   H  ]^-1
+[k2  k1] = [ K̂ + [0 1] ] [            ]
+                         [  CG    CH  ]
 ```
 
-Com:
+> **Sobre o sinal de K̂:** o formulário imprime `K̂ = -[0 … 1] Wc⁻¹ qc(Ĝ)`, que corresponde à convenção
+> `w(k) = +K̂ ξ(k)`. A eq. (7.48), com `K̂ + [0 1]`, exige o K̂ da convenção `w(k) = -K̂ ξ(k)` (apostila).
+> Aplicar o sinal negativo diretamente na eq. (7.48) leva a polos errados — o app usa a forma consistente
+> e mostra essa observação no passo a passo.
+
+### Verificação
+
+O app monta a matriz dinâmica da eq. (7.46), nas variáveis `(x, u)`,
 
 ```text
-k1 = -K
-k2 = kI
+[        G                    H          ]
+[ k2 - k2*G - k1*CG    1 - k2*H - k1*CH  ]
 ```
 
-A verificação dos polos é realizada utilizando a matriz real da malha fechada nas variáveis `(x, xi)`.
+e também a malha fechada real em `(x, v)`, conferindo se os autovalores coincidem com os polos desejados.
+
+### Resultados de referência (Lista 4)
+
+| Questão | Polos | k2 | k1 |
+|---|---|---|---|
+| Q1 c) | 0,5 ± 0,2i ; −0,1 | [2,1576  1,5297] | −0,2523 |
+| Q2 | ±0,5 ± 0,5i | [1,3698  1,7370  1,4219] | 0,1042 |
 
 ---
 
