@@ -58,16 +58,17 @@ def test_uncontrollable_reports_error():
     assert "error" in ackermann_k(np.eye(2), np.array([[1], [0.]]), P("-1,-2"))
 
 
-@pytest.mark.parametrize("G,H,C,desired,k2,k1", [
+@pytest.mark.parametrize("G,H,C,desired,khat,k2,k1", [
     ([[1, 0.6321], [0, 0.3679]], [[0.3679], [0.6321]], [[-2, 3]], "0.5+0.2i, 0.5-0.2i, -0.1",
-     [2.1576, 1.5298], -0.2523),
+     [-0.5047, -0.4374, -0.4679], [2.1576, 1.5298], -0.2523),
     ([[1, 0, 2], [0, 1, 0], [2, 3, -1]], [[-1], [2], [0]], [[1, 0, 1]],
-     "0.5+0.5i, 0.5-0.5i, -0.5+0.5i, -0.5-0.5i", [1.3698, 1.7370, 1.4219], 0.1042),
+     "0.5+0.5i, 0.5-0.5i, -0.5+0.5i, -0.5-0.5i", [-3.1562, -4.5781, 0, -1], [1.3698, 1.7370, 1.4219], 0.1042),
 ])
-def test_discrete_servo_ufrn_matches_formulario(G, H, C, desired, k2, k1):
-    """Apostila §7.18: u(k) = −k₂x(k) + k₁v(k);  [k₂ k₁] = [K̂ + [0 1]] [[G−I, H],[CG, CH]]⁻¹."""
+def test_discrete_servo_ufrn_matches_resolucao(G, H, C, desired, khat, k2, k1):
+    """Resolução da L4: K̂ = −[0…1]W_c(Ĝ)⁻¹q_c(Ĝ);  [k₂ k₁] = [−K̂ + [0 1]] M⁻¹;  u = −k₂x + k₁v."""
     d = P(desired)
     r = servo_discrete_ufrn(G, H, C, d)
+    assert np.allclose(r["Khat"][0], khat, atol=2e-4)
     assert np.allclose(r["k2"][0], k2, atol=2e-4)
     assert r["k1"] == pytest.approx(k1, abs=2e-4)
     target = np.sort_complex(np.array(d))
@@ -95,6 +96,22 @@ def test_continuous_servo_both_conventions_reach_desired_poles():
     d = P("-1+0.1i, -1-0.1i, -5, -12")
     for r in (servo_alt(A, B, C, d), servo_continuous_ufrn(A, B, C, d)):
         assert np.allclose(poles(r["Acl"]), np.sort_complex(np.array(d)), atol=1e-3)
+
+
+def test_discrete_servo_exact_G_H_reproduces_resolucao_digits():
+    e = np.exp(-1)
+    r = servo_discrete_ufrn(np.array([[1, 1 - e], [0, e]]), np.array([[e], [1 - e]]), np.array([[-2, 3.]]),
+                            P("0.5+0.2i, 0.5-0.2i, -0.1"))
+    assert np.allclose(r["K21"][0], [2.157578, 1.529772, -0.252325], atol=2e-6)
+
+
+def test_examples_with_expressions_evaluate():
+    from nucleo import safe_eval
+    for ex in EXEMPLOS:
+        for k in ("A", "B", "C"):
+            for row in ex.get(k, []):
+                for v in row:
+                    safe_eval(v)
 
 
 def test_discrete_classic_servo_has_true_integrator():
