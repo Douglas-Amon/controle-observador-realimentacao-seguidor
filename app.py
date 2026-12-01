@@ -357,7 +357,8 @@ def page_servo():
     ss.setdefault("sv_dom", DOM_C)
     c1, c2 = st.columns(2)
     discrete = c1.radio("Domínio", [DOM_C, DOM_D], horizontal=True, key="sv_dom") == DOM_D
-    labels = ({CONV_UFRN: "UFRN (formulário oficial): método $\\hat G/\\hat H/M$",
+    labels = ({CONV_UFRN: "UFRN (apostila §7.18 / formulário): $[k_2\\ k_1] = [\\hat K + [0\\ 1]]"
+                          "\\begin{bmatrix}G-I & H\\\\ CG & CH\\end{bmatrix}^{-1}$",
                CONV_ALT: "Clássico (Ogata/Franklin): sistema aumentado $A_a/B_a$"} if discrete else
               {CONV_UFRN: "UFRN (formulário oficial): $K_a = +[0\\cdots1]W_a^{-1}q_c(A_a)$",
                CONV_ALT: "Alternativo (Ogata): $K_a = -[0\\cdots1]W_a^{-1}q_c(A_a)$"})
